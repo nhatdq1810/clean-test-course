@@ -1,37 +1,18 @@
+import unittest
+from types import SimpleNamespace
+
 from api.controllers import Delivery
-from django_mock_queries.query import MockSet, MockModel
 
-def test_LotsOfItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  order.add(MockModel(quantity=5))
-  delivery_distance = 6
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 7.5
 
-def test_MiddleOfTheRoadItems():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  order.add(MockModel(quantity=2))
-  delivery_distance = 4
-  #Act
-  cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-  assert cost == 5
+class DeliveryCostTests(unittest.TestCase):
+  def test_lots_of_items(self):
+    order = [SimpleNamespace(quantity=5) for _ in range(3)]
+    self.assertEqual(Delivery.calculate(order, 6), 7.50)
 
-def test_LittleItems():
-  #Arrange
-    order = MockSet()
-    order.add(MockModel(quantity=2))
-    order.add(MockModel(quantity=2))
-    delivery_distance = 3
-  #Act
-    cost = Delivery.calculate(order,delivery_distance)
-  #Assert
-    assert cost == 2.5
+  def test_middle_of_the_road_items(self):
+    order = [SimpleNamespace(quantity=2) for _ in range(3)]
+    self.assertEqual(Delivery.calculate(order, 4), 5)
+
+  def test_little_items_use_default_delivery_fee(self):
+    order = [SimpleNamespace(quantity=3), SimpleNamespace(quantity=1)]
+    self.assertEqual(Delivery.calculate(order, 2), 3.50)

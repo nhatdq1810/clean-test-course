@@ -1,24 +1,19 @@
+import unittest
+from types import SimpleNamespace
+
 from api.controllers import Subtotal
-from django_mock_queries.query import MockSet, MockModel
 
-def test_SimpleCost():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=5, item=MockModel(price=1.0)))
-  order.add(MockModel(quantity=5, item=MockModel(price=1.0)))
-  order.add(MockModel(quantity=5, item=MockModel(price=1.0)))
-  #Act
-  cost = Subtotal.calculate(order)
-  #Assert
-  assert cost == 15
+class SubtotalCostTests(unittest.TestCase):
+  def test_simple_cost(self):
+    order = [
+      SimpleNamespace(quantity=5, item=SimpleNamespace(price=1.0))
+      for _ in range(3)
+    ]
+    self.assertEqual(Subtotal.calculate(order), 15)
 
-
-def test_ComplexCost():
-  #Arrange
-  order = MockSet()
-  order.add(MockModel(quantity=2, item=MockModel(price=3.5)))
-  order.add(MockModel(quantity=1, item=MockModel(price=4.5)))
-  #Act
-  cost = Subtotal.calculate(order)
-  #Assert
-  assert cost == 11.5
+  def test_complex_cost(self):
+    order = [
+      SimpleNamespace(quantity=2, item=SimpleNamespace(price=3.5)),
+      SimpleNamespace(quantity=1, item=SimpleNamespace(price=4.5)),
+    ]
+    self.assertEqual(Subtotal.calculate(order), 11.5)
